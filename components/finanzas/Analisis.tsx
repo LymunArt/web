@@ -1,10 +1,10 @@
 "use client";
 
-import { GRUPOS, resumenDiezmo, resumenGrupo, serieGrupo, suscripcionesDelMes, type IdGrupo } from "@/lib/finanzas/analisis";
-import { gastosPorCategoria } from "@/lib/finanzas/calculos";
+import { useState } from "react";
+import { categoriasUsadas, GRUPOS, resumenCategoria, resumenGrupo, serieGrupo, suscripcionesDelMes, totalesPorCategoria, type IdGrupo, type TipoCategoria } from "@/lib/finanzas/analisis";
 import { cop, fechaCorta, moverMes, nombreMes } from "@/lib/finanzas/formato";
 import { useFinanzas } from "./Contexto";
-import { SelectorMes, Subtitulo, Titulo, Vacio } from "./Ui";
+import { Pildoras, Segmentado, SelectorMes, Subtitulo, Titulo } from "./Ui";
 
 // Un solo tono para todas las barras: aquí el color no distingue series, solo muestra cuánto
 const BARRA = "bg-cielo-tinta dark:bg-cielo";
@@ -88,49 +88,85 @@ function Ranking({ filas }: { filas: { nombre: string; total: number }[] }) {
   );
 }
 
-function Diezmo() {
+const VERBO: Record<TipoCategoria, { total: string; mes: string; nada: string }> = {
+  gasto: { total: "Has gastado en total", mes: "Gastado en", nada: "Aún no hay gastos." },
+  ingreso: { total: "Has recibido en total", mes: "Recibido en", nada: "Aún no hay ingresos." },
+};
+
+// Escoge cualquier categoría, de gastos o de ingresos, y mira cuánto lleva en total y mes a mes
+function PorCategoria() {
   const { datos, mes } = useFinanzas();
-  const d = resumenDiezmo(datos, mes);
-  if (d.total === 0 && !d.tieneCuenta) {
-    return <Vacio titulo="Diezmo" texto='Registra tus diezmos con la categoría "Diezmos" y aquí verás cuánto has dado.' />;
-  }
+  const [tipo, setTipo] = useState<TipoCategoria>("gasto");
+  const usadas = categoriasUsadas(datos, tipo);
+  const [elegida, setElegida] = useState<string | null>(null);
+  const categoria = elegida && usadas.includes(elegida) ? elegida : usadas[0];
+
   return (
     <section className="flex flex-col gap-5 rounded-2xl border border-linea bg-superficie p-5">
-      <Subtitulo>Diezmo</Subtitulo>
-      <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div>
-          <dt className="text-sm text-tinta-suave">Has dado en total</dt>
-          <dd className="cifras font-titulo text-3xl font-semibold tracking-[-0.025em]">{cop(d.total)}</dd>
-        </div>
-        <div>
-          <dt className="text-sm text-tinta-suave">Dado en <span className="capitalize">{nombreMes(mes, false)}</span></dt>
-          <dd className="cifras font-titulo text-2xl font-semibold">{cop(d.delMes)}</dd>
-        </div>
-        {d.tieneCuenta && (
-          <div>
-            <dt className="text-sm text-tinta-suave">Apartado, por dar</dt>
-            <dd className="cifras font-titulo text-2xl font-semibold">{cop(d.porDar)}</dd>
-          </div>
-        )}
-      </dl>
-      <BarrasMeses serie={d.serie} nombre="Diezmo dado" />
-      {d.entregas.length > 0 && (
-        <ul className="flex flex-col divide-y divide-linea text-sm">
-          {d.entregas.slice(0, 6).map((m) => (
-            <li key={m.id} className="flex justify-between gap-4 py-2">
-              <span className="text-tinta-suave">{fechaCorta(m.fecha)}</span>
-              <span className="cifras font-medium">{cop(m.monto)}</span>
-            </li>
-          ))}
-        </ul>
+      <Subtitulo>Mira cualquier categoría</Subtitulo>
+      <Segmentado
+        etiqueta="Tipo"
+        opciones={[{ valor: "gasto", nombre: "Gastos" }, { valor: "ingreso", nombre: "Ingresos" }]}
+        valor={tipo}
+        onCambio={(t) => { setTipo(t); setElegida(null); }}
+      />
+      {!categoria ? (
+        <p className="text-tinta-suave">{VERBO[tipo].nada}</p>
+      ) : (
+        <>
+          <Pildoras etiqueta="Categoría" opciones={usadas} valor={categoria} onCambio={setElegida} />
+          <Detalle tipo={tipo} categoria={categoria} mes={mes} />
+        </>
       )}
     </section>
   );
 }
 
+function Detalle({ tipo, categoria, mes }: { tipo: TipoCategoria; categoria: string; mes: string }) {
+  const { datos } = useFinanzas();
+  const r = resumenCategoria(datos, tipo, categoria, mes);
+  return (
+    <>
+      <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <div className="col-span-2 sm:col-span-1">
+          <dt className="text-sm text-tinta-suave">{VERBO[tipo].total}</dt>
+          <dd className="cifras font-titulo text-3xl font-semibold tracking-[-0.025em]">{cop(r.total)}</dd>
+        </div>
+        <div>
+          <dt className="text-sm text-tinta-suave">{VERBO[tipo].mes} <span className="capitalize">{nombreMes(mes, false)}</span></dt>
+          <dd className="cifras font-titulo text-xl font-semibold">{cop(r.delMes)}</dd>
+        </div>
+        <div>
+          <dt className="text-sm text-tinta-suave">Promedio por mes</dt>
+          <dd className="cifras font-titulo text-xl font-semibold">{cop(r.promedio)}</dd>
+        </div>
+        {r.apartado !== null && (
+          <div>
+            <dt className="text-sm text-tinta-suave">Apartado, por dar</dt>
+            <dd className="cifras font-titulo text-xl font-semibold">{cop(r.apartado)}</dd>
+          </div>
+        )}
+      </dl>
+      <BarrasMeses serie={r.serie} nombre={categoria} />
+      <div>
+        <p className="mb-1 text-sm text-tinta-suave">{r.cantidad === 1 ? "1 movimiento" : `${r.cantidad} movimientos`} · los más recientes</p>
+        <ul className="flex flex-col divide-y divide-linea text-sm">
+          {r.ultimos.slice(0, 8).map((m) => (
+            <li key={m.id} className="flex items-baseline justify-between gap-4 py-2">
+              <span className="min-w-0 truncate"><span className="text-tinta-suave">{fechaCorta(m.fecha)}</span> · {m.descripcion}</span>
+              <span className="cifras shrink-0 font-medium">{cop(m.monto)}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </>
+  );
+}
+
 export default function Analisis() {
   const { datos, mes, setMes } = useFinanzas();
-  const categorias = gastosPorCategoria(datos, mes).map((g) => ({ nombre: g.categoria, total: g.total }));
+  const [periodo, setPeriodo] = useState<"mes" | "todo">("mes");
+  const categorias = totalesPorCategoria(datos, "gasto", periodo === "mes" ? mes : undefined);
   const suscripciones = suscripcionesDelMes(datos, mes);
   const totalGastos = categorias.reduce((s, c) => s + c.total, 0);
 
@@ -142,13 +178,21 @@ export default function Analisis() {
         {GRUPOS.map((g) => <TarjetaGrupo key={g.id} id={g.id} />)}
       </div>
 
-      <section className="mt-10">
+      <section className="mt-10 flex flex-col gap-4">
         <Subtitulo>¿En qué se te fue la plata?</Subtitulo>
+        <Segmentado
+          etiqueta="Periodo"
+          opciones={[{ valor: "mes", nombre: `En ${nombreMes(mes, false)}` }, { valor: "todo", nombre: "Todo el tiempo" }]}
+          valor={periodo}
+          onCambio={setPeriodo}
+        />
         {categorias.length === 0 ? (
-          <p className="text-tinta-suave">No hay gastos este mes.</p>
+          <p className="text-tinta-suave">No hay gastos {periodo === "mes" ? "este mes" : "registrados"}.</p>
         ) : (
           <>
-            <p className="cifras mb-4 text-tinta-suave">Gastaste {cop(totalGastos)} en {nombreMes(mes, false)}, sin contar pagos de deudas ni lo que pasaste entre tus cuentas.</p>
+            <p className="cifras text-tinta-suave">
+              Gastaste {cop(totalGastos)} {periodo === "mes" ? `en ${nombreMes(mes, false)}` : "en total"}, sin contar pagos de deudas ni lo que pasaste entre tus cuentas.
+            </p>
             <Ranking filas={categorias} />
           </>
         )}
@@ -162,7 +206,7 @@ export default function Analisis() {
       )}
 
       <div className="mt-10">
-        <Diezmo />
+        <PorCategoria />
       </div>
     </>
   );

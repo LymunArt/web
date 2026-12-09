@@ -39,6 +39,11 @@ export default function PiePagina() {
           <h2 className="mb-4 text-sm font-semibold">Para clientes</h2>
           <ul className="flex flex-col gap-2.5 text-sm">
             <li>
+              <Link href="/cuenta" className={enlaceFooter}>
+                Tu cuenta
+              </Link>
+            </li>
+            <li>
               <Link href="/dev" className={enlaceFooter}>
                 LymunArt Dev
               </Link>
@@ -63,7 +68,12 @@ export default function PiePagina() {
 
       {/* La matrícula da confianza: cualquiera puede verificarla en el RUES */}
       <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-x-6 gap-y-2 border-t border-linea px-4 py-6 text-sm text-tinta-suave sm:px-6">
-        <p>© 2026 LymunArt</p>
+        <p>
+          © 2026 LymunArt ·{" "}
+          <Link href="/privacidad" className="underline decoration-cielo decoration-2 transition-[color] duration-200 hover:text-tinta">
+            Tratamiento de datos
+          </Link>
+        </p>
         <p>
           Matrícula mercantil n.º{" "}
           <a

@@ -36,6 +36,8 @@ export const dispositivoAdmiteHuella = () =>
 
 export class ErrorDeCuenta extends Error {}
 
+const SOLO_LYMUNART = "Esta app es de uso interno de LymunArt. Tus solicitudes y trabajos están en tu cuenta de cliente.";
+
 // Lo que Supabase responde, dicho en palabras de la persona. Así sabe qué hacer en vez de un "no se pudo".
 function motivoDeCuenta(codigo: string | undefined, porDefecto: string) {
   switch (codigo) {
@@ -159,6 +161,12 @@ async function crearBackendNube(url: string, llave: string): Promise<Backend> {
     correo: u.email ?? "",
     nombre: u.user_metadata?.nombre ?? u.email ?? "",
   });
+  // Las cuentas de clientes no usan esta app. La base ya se los impide; aquí solo se les explica.
+  // Si la consulta falla (por ejemplo, antes de aplicar la migración de clientes), se deja pasar.
+  const esCliente = async () => {
+    const { data, error } = await cliente.rpc("es_cliente");
+    return !error && data === true;
+  };
   const fallo = (error: { message: string } | null) => {
     if (error) throw new Error(error.message);
   };
@@ -167,7 +175,8 @@ async function crearBackendNube(url: string, llave: string): Promise<Backend> {
     modo: "nube",
     async sesion() {
       const { data } = await cliente.auth.getSession();
-      return data.session ? aUsuario(data.session.user) : null;
+      if (!data.session || (await esCliente())) return null;
+      return aUsuario(data.session.user);
     },
     async registrar(nombre, correo, clave) {
       const { data, error } = await cliente.auth.signUp({
@@ -184,6 +193,7 @@ async function crearBackendNube(url: string, llave: string): Promise<Backend> {
       if (error || !data.user) {
         throw new ErrorDeCuenta(motivoDeCuenta(error?.code, "El correo o la clave no coinciden. Revísalos e inténtalo otra vez."));
       }
+      if (await esCliente()) throw new ErrorDeCuenta(SOLO_LYMUNART);
       return aUsuario(data.user);
     },
     async salir() {
@@ -214,6 +224,7 @@ async function crearBackendNube(url: string, llave: string): Promise<Backend> {
         if (error || !data.user) {
           throw new ErrorDeCuenta("No pudimos entrar con tu huella. Inténtalo otra vez o entra con tu correo y clave.");
         }
+        if (await esCliente()) throw new ErrorDeCuenta(SOLO_LYMUNART);
         return aUsuario(data.user);
       },
       async registrar() {

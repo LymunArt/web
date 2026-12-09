@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import BotonTema from "@/components/BotonTema";
-import { dispositivoAdmiteHuella, ErrorDeCuenta } from "@/lib/finanzas/repositorio";
+import { dispositivoAdmiteHuella, ErrorDeCuenta, MARCA_CLAVE_NUEVA } from "@/lib/finanzas/repositorio";
 import { ProveedorFinanzas, useFinanzas } from "./Contexto";
 import Registrar from "./Registrar";
 import { Boton, Campo, Hoja, Icono, Segmentado } from "./Ui";
@@ -43,12 +43,35 @@ function Acceso() {
   const [error, setError] = useState<string | null>(null);
   const [nota, setNota] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
+  const [recuperando, setRecuperando] = useState(false);
+
+  function cambiarARecuperar(activo: boolean) {
+    setRecuperando(activo);
+    setError(null);
+    setNota(null);
+  }
+
+  async function enviarEnlace() {
+    if (!backend?.recuperar) return;
+    if (!/^\S+@\S+\.\S+$/.test(correo.trim())) return setError("Revisa tu correo: parece que le falta algo.");
+    setEnviando(true);
+    try {
+      await backend.recuperar.enviarEnlace(correo);
+      // No decimos si la cuenta existe: así nadie puede averiguar qué correos están registrados
+      setNota("Si hay una cuenta con ese correo, te llegará un enlace en unos minutos. Ábrelo desde este dispositivo y elige tu clave nueva.");
+    } catch (err) {
+      setError(err instanceof ErrorDeCuenta ? err.message : "No pudimos conectarnos. Revisa tu internet e inténtalo otra vez.");
+    } finally {
+      setEnviando(false);
+    }
+  }
 
   async function enviar(e: FormEvent) {
     e.preventDefault();
     if (!backend) return;
     setError(null);
     setNota(null);
+    if (recuperando) return enviarEnlace();
     if (modo === "registrar" && !nombre.trim()) return setError("Escribe tu nombre.");
     if (!/^\S+@\S+\.\S+$/.test(correo.trim())) return setError("Revisa tu correo: parece que le falta algo.");
     if (clave.length < 10) return setError("Tu clave debe tener al menos 10 caracteres.");
@@ -93,6 +116,23 @@ function Acceso() {
           Lo que entra, lo que sale y lo que debes, en un solo lugar. Cada cuota separada en capital, interés y otros cobros.
         </p>
       </div>
+      {recuperando ? (
+        <form onSubmit={enviar} noValidate className="flex flex-col gap-4 rounded-2xl border border-linea bg-superficie p-6 sm:p-7">
+          <div className="flex flex-col gap-1">
+            <h2 className="font-titulo text-xl font-semibold tracking-[-0.015em]">Recupera tu clave</h2>
+            <p className="text-sm text-tinta-suave">Escribe el correo de tu cuenta y te enviamos un enlace para crear una clave nueva.</p>
+          </div>
+          <Campo etiqueta="Correo" type="email" autoComplete="email" value={correo} onChange={(e) => setCorreo(e.target.value)} />
+          {error && <p role="alert" className="text-sm font-medium text-boton-hover dark:text-naranja">{error}</p>}
+          {nota && <p role="status" className="rounded-xl bg-cielo/35 p-3 text-sm dark:bg-cielo/10">{nota}</p>}
+          <Boton type="submit" disabled={enviando} className="w-full">
+            {enviando ? "Un momento…" : "Enviarme el enlace"}
+          </Boton>
+          <button type="button" onClick={() => cambiarARecuperar(false)} className="min-h-11 text-sm font-medium text-tinta-suave hover:text-tinta">
+            Volver a entrar
+          </button>
+        </form>
+      ) : (
       <form onSubmit={enviar} noValidate className="flex flex-col gap-4 rounded-2xl border border-linea bg-superficie p-6 sm:p-7">
         <Segmentado
           etiqueta="Crear cuenta o entrar"
@@ -117,11 +157,69 @@ function Acceso() {
         <Boton type="submit" disabled={enviando} className="w-full">
           {enviando ? "Un momento…" : modo === "registrar" ? "Crear mi cuenta" : "Entrar"}
         </Boton>
+        {modo === "entrar" && backend?.recuperar && (
+          <button type="button" onClick={() => cambiarARecuperar(true)} className="min-h-11 text-sm font-medium text-tinta-suave underline decoration-cielo decoration-2 underline-offset-4 hover:text-tinta">
+            ¿Olvidaste tu clave?
+          </button>
+        )}
         {backend?.modo === "prueba" && (
           <p className="text-sm text-tinta-suave">Modo de prueba: tu cuenta y tus datos quedan solo en este navegador. No registres información real todavía.</p>
         )}
       </form>
+      )}
     </main>
+  );
+}
+
+// Al abrir el enlace de "¿Olvidaste tu clave?" la persona ya entró: aquí elige su clave nueva
+function NuevaClave() {
+  const { backend, avisar } = useFinanzas();
+  // Solo se monta en el navegador, después de abrir la sesión, así que puede leer la dirección de una vez
+  const [visible, setVisible] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).has(MARCA_CLAVE_NUEVA));
+  const [clave, setClave] = useState("");
+  const [repetida, setRepetida] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [guardando, setGuardando] = useState(false);
+
+  if (!visible || !backend?.recuperar) return null;
+
+  function quitarMarca() {
+    const url = new URL(window.location.href);
+    url.searchParams.delete(MARCA_CLAVE_NUEVA);
+    window.history.replaceState(null, "", url);
+    setVisible(false);
+  }
+
+  return (
+    <Hoja titulo="Crea tu clave nueva" onCerrar={quitarMarca}>
+      {(cerrar) => (
+        <form
+          noValidate
+          className="flex flex-col gap-4"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setError(null);
+            if (clave.length < 10) return setError("Tu clave debe tener al menos 10 caracteres.");
+            if (clave !== repetida) return setError("Las dos claves no son iguales. Escríbelas otra vez.");
+            setGuardando(true);
+            try {
+              await backend.recuperar!.cambiarClave(clave);
+              avisar("Listo: tu clave quedó cambiada");
+              cerrar();
+            } catch (err) {
+              setError(err instanceof ErrorDeCuenta ? err.message : "No pudimos conectarnos. Revisa tu internet e inténtalo otra vez.");
+            } finally {
+              setGuardando(false);
+            }
+          }}
+        >
+          <Campo data-autofoco etiqueta="Clave nueva" type="password" autoComplete="new-password" value={clave} onChange={(e) => setClave(e.target.value)} ayuda="Mínimo 10 caracteres. Usa una que no uses en otros sitios." />
+          <Campo etiqueta="Repite la clave nueva" type="password" autoComplete="new-password" value={repetida} onChange={(e) => setRepetida(e.target.value)} />
+          {error && <p role="alert" className="text-sm font-medium text-boton-hover dark:text-naranja">{error}</p>}
+          <Boton type="submit" disabled={guardando} className="w-full">{guardando ? "Un momento…" : "Guardar mi clave"}</Boton>
+        </form>
+      )}
+    </Hoja>
   );
 }
 
@@ -249,6 +347,7 @@ function Aplicacion({ children }: { children: ReactNode }) {
             Tus datos quedan solo en este navegador.
           </p>
         )}
+        <NuevaClave />
         <ActivarHuella />
         {children}
       </main>

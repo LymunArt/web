@@ -19,7 +19,16 @@ export type Backend = {
     registrar(): Promise<void>;
     tieneAlguna(): Promise<boolean>;
   };
+  // Recuperar la clave olvidada con un enlace al correo. Solo existe con cuentas en la nube.
+  recuperar?: {
+    enviarEnlace(correo: string): Promise<void>;
+    // Se usa después de abrir el enlace: la persona ya entró y elige su clave nueva
+    cambiarClave(clave: string): Promise<void>;
+  };
 };
+
+// El enlace del correo vuelve a la app con esta marca para pedir la clave nueva
+export const MARCA_CLAVE_NUEVA = "nueva-clave";
 
 // El dispositivo puede pedir huella, rostro o PIN para entrar
 export const dispositivoAdmiteHuella = () =>
@@ -44,6 +53,8 @@ function motivoDeCuenta(codigo: string | undefined, porDefecto: string) {
       return "Revisa tu correo: no parece una dirección válida.";
     case "email_not_confirmed":
       return "Todavía no confirmas tu correo. Abre el enlace que te enviamos y vuelve a entrar.";
+    case "same_password":
+      return "Esa es la clave que ya tenías. Escribe una distinta.";
     case "signup_disabled":
       return "El registro de cuentas nuevas está cerrado por ahora.";
     default:
@@ -212,6 +223,18 @@ async function crearBackendNube(url: string, llave: string): Promise<Backend> {
       async tieneAlguna() {
         const { data } = await cliente.auth.passkey.list();
         return (data?.length ?? 0) > 0;
+      },
+    },
+    recuperar: {
+      async enviarEnlace(correo) {
+        const { error } = await cliente.auth.resetPasswordForEmail(correo.trim(), {
+          redirectTo: `${window.location.origin}/finanzas?${MARCA_CLAVE_NUEVA}=1`,
+        });
+        if (error) throw new ErrorDeCuenta(motivoDeCuenta(error.code, "No pudimos enviar el correo. Inténtalo otra vez en unos minutos."));
+      },
+      async cambiarClave(clave) {
+        const { error } = await cliente.auth.updateUser({ password: clave });
+        if (error) throw new ErrorDeCuenta(motivoDeCuenta(error.code, "No pudimos cambiar tu clave. Inténtalo otra vez."));
       },
     },
   };

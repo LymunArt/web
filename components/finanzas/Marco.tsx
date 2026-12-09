@@ -14,6 +14,7 @@ const SECCIONES = [
   { href: "/finanzas", nombre: "Inicio", icono: "M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6" },
   { href: "/finanzas/movimientos", nombre: "Movimientos", icono: "M7 4v16M7 20l-4-4M7 20l4-4M17 20V4M17 4l-4 4M17 4l4 4" },
   { href: "/finanzas/deudas", nombre: "Deudas", icono: "M5 21V9h6v12M13 21V4h6v17M3 21h18" },
+  { href: "/finanzas/analisis", nombre: "Análisis", icono: "M4 20V10M10 20V4M16 20v-7M22 20H2" },
   { href: "/finanzas/presupuesto", nombre: "Presupuesto", icono: "M4 7h16M4 12h10M4 17h6" },
   { href: "/finanzas/proyectos", nombre: "Proyectos", icono: "M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z" },
 ];
@@ -197,7 +198,7 @@ function Aplicacion({ children }: { children: ReactNode }) {
   const { usuario, cargando, backend, salir, abrirRegistro, registro, aviso, cerrarAviso } = useFinanzas();
   const ruta = usePathname();
   const [mas, setMas] = useState(false);
-  const MAS = [porHref("/finanzas/presupuesto"), porHref("/finanzas/proyectos"), TAX_FREE, CONEXIONES];
+  const MAS = [porHref("/finanzas/analisis"), porHref("/finanzas/presupuesto"), porHref("/finanzas/proyectos"), TAX_FREE, CONEXIONES];
   const enMas = MAS.some((s) => s.href === ruta);
 
   if (cargando) {

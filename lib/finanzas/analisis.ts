@@ -54,17 +54,42 @@ export function suscripcionesDelMes(datos: Datos, mes: string) {
   return [...totales].map(([nombre, total]) => ({ nombre, total })).sort((a, b) => b.total - a.total);
 }
 
-// Diezmo: lo que ya se entregó y lo que está apartado en una cuenta con "diezmo" en el nombre
-export function resumenDiezmo(datos: Datos, mes: string) {
-  const dados = datos.movimientos.filter((m) => m.tipo === "gasto" && m.categoria === DIEZMOS);
-  const total = dados.reduce((s, m) => s + enPesos(m), 0);
-  const delMes = dados.filter((m) => m.fecha.startsWith(mes)).reduce((s, m) => s + enPesos(m), 0);
-  const cuentas = datos.cuentas.filter((c) => !c.archivada && /diezmo/i.test(c.nombre));
-  const porDar = cuentas.reduce((s, c) => s + saldoCuenta(datos, c.id), 0);
-  const entregas = [...dados].sort((a, b) => b.fecha.localeCompare(a.fecha));
+export type TipoCategoria = "gasto" | "ingreso";
+
+// Todas las categorías que tienen movimientos de ese tipo, de la que más mueve a la que menos
+export function categoriasUsadas(datos: Datos, tipo: TipoCategoria) {
+  const totales = new Map<string, number>();
+  for (const m of datos.movimientos) {
+    if (m.tipo !== tipo || (tipo === "gasto" && esAhorro(m))) continue;
+    totales.set(m.categoria, (totales.get(m.categoria) ?? 0) + enPesos(m));
+  }
+  return [...totales].sort((a, b) => b[1] - a[1]).map(([categoria]) => categoria);
+}
+
+// Gastos o ingresos por categoría en un mes, o en todo el historial si no se da mes
+export function totalesPorCategoria(datos: Datos, tipo: TipoCategoria, mes?: string) {
+  const totales = new Map<string, number>();
+  for (const m of datos.movimientos) {
+    if (m.tipo !== tipo || (tipo === "gasto" && esAhorro(m)) || (mes && !m.fecha.startsWith(mes))) continue;
+    totales.set(m.categoria, (totales.get(m.categoria) ?? 0) + enPesos(m));
+  }
+  return [...totales].map(([nombre, total]) => ({ nombre, total })).sort((a, b) => b.total - a.total);
+}
+
+// Cualquier categoría: cuánto suma en total, en el mes, en promedio por mes, y sus últimos movimientos
+export function resumenCategoria(datos: Datos, tipo: TipoCategoria, categoria: string, mes: string) {
+  const lista = datos.movimientos.filter((m) => m.tipo === tipo && m.categoria === categoria);
+  const suma = (l: Movimiento[]) => l.reduce((s, m) => s + enPesos(m), 0);
+  const total = suma(lista);
+  const delMes = suma(lista.filter((m) => m.fecha.startsWith(mes)));
+  const meses = new Set(lista.map((m) => m.fecha.slice(0, 7)));
+  const ultimos = [...lista].sort((a, b) => b.fecha.localeCompare(a.fecha));
   const serie = Array.from({ length: 6 }, (_, i) => {
     const m = moverMes(mes, i - 5);
-    return { mes: m, total: dados.filter((d) => d.fecha.startsWith(m)).reduce((s, d) => s + enPesos(d), 0) };
+    return { mes: m, total: suma(lista.filter((d) => d.fecha.startsWith(m))) };
   });
-  return { total, delMes, porDar, tieneCuenta: cuentas.length > 0, entregas, serie };
+  // El diezmo además puede estar apartado en una cuenta con "diezmo" en el nombre
+  const cuentasDiezmo = categoria === DIEZMOS ? datos.cuentas.filter((c) => !c.archivada && /diezmo/i.test(c.nombre)) : [];
+  const apartado = cuentasDiezmo.length ? cuentasDiezmo.reduce((s, c) => s + saldoCuenta(datos, c.id), 0) : null;
+  return { total, delMes, cantidad: lista.length, promedio: meses.size ? total / meses.size : 0, ultimos, serie, apartado };
 }

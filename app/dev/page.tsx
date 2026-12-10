@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import type { CSSProperties } from "react";
 import Revelar from "@/components/Revelar";
 
 export const metadata: Metadata = {
   title: "LymunArt Dev",
   description:
-    "Desarrollo a la medida para clientes especiales de LymunArt, con atención directa y prioridad en cada entrega.",
+    "Desarrollo a la medida para clientes especiales de LymunArt, con asesoría tecnológica y prioridad en cada entrega.",
 };
 
 // LymunArt Dev: solo negro, vinotinto y blanco. Títulos en Sora, texto en Inter, trato de "tú".
@@ -88,13 +89,14 @@ export default function Dev() {
               Cómo acceder
             </h2>
             <p className="max-w-xl text-lg text-dev-texto">
-              LymunArt Dev se activa automáticamente cuando completas tu tercer
-              servicio con nosotros. Con el segundo te avisamos que estás a uno.
-              Muy pronto podrás ingresar con tu cuenta para ver tus proyectos.
+              Se activa solo al completar tu tercer servicio. Tu avance lo ves en tu cuenta.
             </p>
-            <span className="mt-1 w-fit rounded-full border border-white/40 px-4 py-2 text-sm">
-              Acceso de clientes · próximamente
-            </span>
+            <Link
+              href="/cuenta"
+              className="mt-1 w-fit rounded-xl border border-white/40 px-5 py-2.5 text-sm font-semibold transition-[background-color,border-color] duration-200 hover:border-white hover:bg-white/10"
+            >
+              Ver mi cuenta
+            </Link>
           </Revelar>
 
           <Revelar className="self-center rounded-2xl bg-vino p-7 sm:p-9">

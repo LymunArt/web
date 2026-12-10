@@ -8,11 +8,11 @@ export const metadata: Metadata = {
 };
 
 // Fecha en texto fijo: con Cache Components no se puede leer la hora del servidor al renderizar
-const VIGENTE_DESDE = "9 de diciembre de 2026";
+const VIGENTE_DESDE = "10 de diciembre de 2026";
 
-function Apartado({ titulo, children }: { titulo: string; children: ReactNode }) {
+function Apartado({ titulo, id, children }: { titulo: string; id?: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-3">
+    <section id={id} className="flex scroll-mt-24 flex-col gap-3">
       <h2 className="font-titulo text-xl font-semibold tracking-[-0.02em]">{titulo}</h2>
       {children}
     </section>
@@ -107,7 +107,21 @@ export default function PaginaPrivacidad() {
         </p>
       </Apartado>
 
-      <Apartado titulo="8. Cambios a esta política">
+      <Apartado titulo="8. Cookies y almacenamiento en tu navegador" id="cookies">
+        <p>No usamos cookies de publicidad, de analítica ni de seguimiento, y no compartimos tu navegación con terceros. Solo guardamos en tu navegador lo necesario para que la página funcione:</p>
+        <ul>
+          <li>Tu preferencia de modo claro u oscuro.</li>
+          <li>Tu sesión, si entras a tu cuenta, para que no tengas que volver a entrar en cada página.</li>
+          <li>Que ya viste el aviso de cookies, para no mostrártelo otra vez.</li>
+        </ul>
+        <p>
+          Puedes borrar estos datos cuando quieras desde la configuración de tu navegador; solo tendrás que volver a elegir el
+          tema y a entrar a tu cuenta. Como cualquier sitio web, nuestro proveedor de alojamiento (Vercel) recibe datos técnicos
+          de cada visita, como la dirección IP, para entregar la página y protegerla de ataques.
+        </p>
+      </Apartado>
+
+      <Apartado titulo="9. Cambios a esta política">
         <p>
           Si cambiamos esta política, publicaremos la nueva versión aquí con su fecha. Si el cambio afecta para qué usamos tus
           datos, te pediremos de nuevo tu autorización.

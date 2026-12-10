@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 // LymunArt Dev: solo negro, vinotinto y blanco. Títulos en Sora, texto en Inter, trato de "tú".
 const beneficios = [
   {
-    titulo: "Atención directa",
-    texto: "Trabajas directamente con el fundador de LymunArt, sin intermediarios.",
+    titulo: "Asesoría tecnológica",
+    texto: "Te ayudamos a planear qué automatizar primero y cómo crece tu tecnología junto con tu empresa.",
   },
   {
     titulo: "Prioridad en cada entrega",

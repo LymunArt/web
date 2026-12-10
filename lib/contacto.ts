@@ -1,13 +1,12 @@
-// Canales de atención. Fase 1: todavía no están activos.
-// El asistente de IA llega en la fase 3 y WhatsApp cuando haya número de empresa.
+// Canales de atención. El asistente está activo desde la fase 3; WhatsApp llega cuando haya número de empresa.
 // Cuando un canal se active, ponle su enlace en `href` y cambia `activo` a true.
 export const canales = [
   {
     id: "asistente",
     titulo: "Asistente LymunArt",
     texto: "Cuéntale tu idea a cualquier hora. Te hará las preguntas necesarias y nos pasará tu solicitud.",
-    activo: false,
-    href: "",
+    activo: true,
+    href: "/asistente",
   },
   {
     id: "whatsapp",

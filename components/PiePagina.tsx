@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { enlaceContacto, enlacesPrincipales } from "@/lib/navegacion";
+import { enlacesPrincipales } from "@/lib/navegacion";
 import { redes } from "@/lib/redes";
 
 const enlaceFooter =
@@ -25,7 +25,7 @@ export default function PiePagina() {
         <nav aria-label="Pie de página">
           <h2 className="mb-4 text-sm font-semibold">Sitio</h2>
           <ul className="flex flex-col gap-2.5 text-sm">
-            {[...enlacesPrincipales, { href: enlaceContacto.href, texto: "Contacto" }].map((enlace) => (
+            {[...enlacesPrincipales, { href: "/contacto", texto: "Contacto" }].map((enlace) => (
               <li key={enlace.href}>
                 <Link href={enlace.href} className={enlaceFooter}>
                   {enlace.texto}

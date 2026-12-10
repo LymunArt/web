@@ -508,3 +508,18 @@ a {
     animation: none !important;
   }
 }
+
+/* Borde de naranja metalizado (chat del asistente): el naranja de marca con brillos y sombras de metal pulido.
+   Se usa con p-px en el contenedor y el contenido encima con su propio fondo. */
+.borde-metalizado {
+  background: linear-gradient(
+    135deg,
+    #7a3608 0%,
+    #d9661a 16%,
+    #ffd2a8 30%,
+    #bf5612 46%,
+    #f0a262 62%,
+    #8f3e0b 80%,
+    #e8863f 100%
+  );
+}

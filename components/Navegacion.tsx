@@ -3,13 +3,45 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { haySesionGuardada } from "@/lib/acceso-dev";
 import { enlaceContacto, enlacesPrincipales } from "@/lib/navegacion";
 import BotonAccesoDev from "./BotonAccesoDev";
 import BotonTema from "./BotonTema";
 
+// Servicios completados del cliente con sesión (null si nadie ha entrado).
+// Supabase solo se carga si hay una sesión guardada, así las visitas normales no lo descargan.
+function useServiciosDelCliente() {
+  const [servicios, setServicios] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!haySesionGuardada()) return;
+    let vigente = true;
+    let dejarDeEscuchar = () => {};
+    import("@/lib/supabase").then(({ supabase }) => {
+      const sb = supabase();
+      if (!sb || !vigente) return;
+      const { data } = sb.auth.onAuthStateChange((_evento, sesion) => {
+        if (!sesion) return setServicios(null);
+        // Fuera del aviso de Supabase: consultar la base dentro de él puede trabarlo
+        setTimeout(async () => {
+          const { data: n, error } = await sb.rpc("servicios_completados");
+          if (vigente) setServicios(error ? null : (n as number));
+        });
+      });
+      dejarDeEscuchar = () => data.subscription.unsubscribe();
+    });
+    return () => {
+      vigente = false;
+      dejarDeEscuchar();
+    };
+  }, []);
+
+  return servicios;
+}
+
 // Menú del encabezado: lista en computador y panel desplegable en celular.
-// `servicios`: servicios completados del cliente reconocido (null si nadie ha iniciado sesión).
-export default function Navegacion({ servicios }: { servicios: number | null }) {
+export default function Navegacion() {
+  const servicios = useServiciosDelCliente();
   const ruta = usePathname();
   const [abierto, setAbierto] = useState(false);
   const boton = useRef<HTMLButtonElement>(null);

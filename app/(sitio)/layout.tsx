@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import AsistenteFlotante from "@/components/asistente/AsistenteFlotante";
 import AvisoCookies from "@/components/AvisoCookies";
 import Encabezado from "@/components/Encabezado";
 import PiePagina from "@/components/PiePagina";
@@ -12,6 +13,7 @@ export default function LayoutSitio({ children }: { children: ReactNode }) {
       <main className="flex-1">{children}</main>
       <PiePagina />
       <AvisoCookies />
+      <AsistenteFlotante />
     </>
   );
 }

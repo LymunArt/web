@@ -523,3 +523,44 @@ a {
     #e8863f 100%
   );
 }
+
+/* Asistente flotante: el panel crece desde la esquina del botón y la nubecita entra suave */
+.panel-asistente {
+  transform-origin: bottom right;
+  transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1), scale 200ms cubic-bezier(0.23, 1, 0.32, 1), translate 200ms cubic-bezier(0.23, 1, 0.32, 1), visibility 0s;
+}
+.panel-asistente[data-abierto="false"] {
+  opacity: 0;
+  scale: 0.96;
+  translate: 0 8px;
+  visibility: hidden;
+  pointer-events: none;
+  transition-duration: 150ms, 150ms, 150ms, 0s;
+  transition-delay: 0s, 0s, 0s, 150ms;
+}
+.nube-asistente {
+  transform-origin: bottom right;
+  animation: nube-entra 260ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes nube-entra {
+  from {
+    opacity: 0;
+    scale: 0.92;
+    translate: 0 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel-asistente,
+  .panel-asistente[data-abierto="false"] {
+    scale: 1;
+    translate: 0 0;
+  }
+  .nube-asistente {
+    animation-name: aparece-sin-moverse;
+  }
+  @keyframes aparece-sin-moverse {
+    from {
+      opacity: 0;
+    }
+  }
+}

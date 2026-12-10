@@ -9,6 +9,7 @@ import {
   decidirEtapa, decidirPropuesta, fecha, leerPerfil, leerSolicitudes, leerTrabajos, nombreServicio, pedir, pesos,
   serviciosCompletados, textoEstadoEtapa, textoEstadoSolicitud, type Etapa, type Perfil, type Solicitud, type Trabajo,
 } from "@/lib/portal";
+import { guardarPendiente, hayPendiente, tomarPendiente } from "@/lib/asistente/pendiente";
 import { servicios, type IdServicio } from "@/lib/servicios";
 import { AreaTexto, BotonSalir, Chip, CompletarPerfil, Entrar, errorDe, Estado, Fallo, Pagina, Seccion, Tarjeta, useSesion } from "./Comun";
 
@@ -18,12 +19,27 @@ export default function PanelCliente() {
   const { sb, cargando, usuario } = useSesion();
   const [datos, setDatos] = useState<Datos | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [recienEnviada, setRecienEnviada] = useState(false);
 
   const recargar = useCallback(async () => {
     if (!sb || !usuario) return;
     try {
       const perfil = await leerPerfil(sb, usuario.id);
       if (!perfil) return setDatos({ perfil, solicitudes: [], trabajos: [], completados: null });
+      // Si venía del asistente con una solicitud lista, se envía ahora que ya tiene cuenta
+      const pendiente = tomarPendiente();
+      if (pendiente) {
+        try {
+          await pedir(sb, pendiente.servicio, pendiente.resumen);
+        } catch (e) {
+          guardarPendiente(pendiente); // no se pierde: se intenta otra vez al recargar
+          throw e;
+        }
+        try {
+          localStorage.removeItem("asistente-conversacion");
+        } catch {}
+        setRecienEnviada(true);
+      }
       const [solicitudes, trabajos, completados] = await Promise.all([leerSolicitudes(sb), leerTrabajos(sb), serviciosCompletados(sb)]);
       setDatos({ perfil, solicitudes, trabajos, completados });
       setError(null);
@@ -51,7 +67,7 @@ export default function PanelCliente() {
   if (!datos) return <Pagina titulo="Tu cuenta"><Estado>Abriendo tu cuenta…</Estado></Pagina>;
   if (!datos.perfil) {
     return (
-      <Pagina titulo="Bienvenido a LymunArt">
+      <Pagina titulo="Bienvenido a LymunArt" intro={hayPendiente() ? "Último paso: cuéntanos quién eres y enviamos la solicitud que preparaste con el asistente." : undefined}>
         <CompletarPerfil correo={usuario.email ?? ""} alGuardar={recargar} />
       </Pagina>
     );
@@ -65,6 +81,13 @@ export default function PanelCliente() {
   return (
     <Pagina titulo={`Hola, ${primerNombre}`} intro="Aquí ves todo lo que tienes con LymunArt." accion={<BotonSalir />}>
       {error && <div className="mb-6"><Fallo>{error}</Fallo></div>}
+
+      {recienEnviada && (
+        <div role="status" className="mb-8 rounded-2xl border-2 border-naranja/60 bg-superficie p-5 sm:p-6">
+          <p className="font-titulo text-lg font-semibold">¡Listo, recibimos tu solicitud!</p>
+          <p className="mt-1 text-tinta-suave">Andrés la va a revisar y te prepara una propuesta con tiempos y costos. Aquí mismo la vas a ver y decides si seguimos.</p>
+        </div>
+      )}
 
       {completados !== null && <ProgresoDev completados={completados} />}
 

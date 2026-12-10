@@ -67,7 +67,7 @@ export function CampoMonto({ etiqueta, valor, onCambio, grande = false, autoFocu
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className={grande ? "sr-only" : "text-sm font-semibold"}>{etiqueta}</label>
-      <div className={grande ? "flex items-baseline justify-center gap-1 font-titulo font-semibold tracking-[-0.03em]" : "flex items-center rounded-xl border border-linea bg-superficie pl-3.5 hover:border-tinta-suave"}>
+      <div className={grande ? "flex items-baseline justify-center gap-1 font-titulo font-semibold tracking-[-0.03em]" : "flex items-center rounded-xl border border-linea bg-superficie pl-3.5 hover:border-tinta-suave has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-3 has-[input:focus-visible]:outline-naranja"}>
         <span aria-hidden="true" className={grande ? "text-3xl text-tinta-suave" : "text-tinta-suave"}>{conDecimales ? moneda : "$"}</span>
         <input
           id={id}
@@ -81,7 +81,7 @@ export function CampoMonto({ etiqueta, valor, onCambio, grande = false, autoFocu
           className={
             grande
               ? "cifras max-w-full min-w-[1ch] bg-transparent text-left text-5xl outline-none placeholder:text-linea [field-sizing:content] sm:text-6xl"
-              : "cifras min-h-11 w-full min-w-0 rounded-xl bg-transparent px-1.5 py-2.5 text-base outline-none"
+              : "cifras min-h-11 w-full min-w-0 rounded-xl bg-transparent px-1.5 py-2.5 text-base outline-none!"
           }
         />
       </div>

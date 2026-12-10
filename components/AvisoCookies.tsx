@@ -37,7 +37,7 @@ export default function AvisoCookies() {
   return (
     <section
       aria-label="Aviso de cookies"
-      className="entrada fixed inset-x-4 bottom-4 z-30 mx-auto flex max-w-md flex-col gap-3 rounded-2xl border border-linea bg-superficie p-5 shadow-[0_12px_32px_-16px_rgb(30_27_46/0.35)] sm:inset-x-auto sm:left-6 sm:mx-0"
+      className="entrada fixed right-22 bottom-4 left-4 z-30 mx-auto flex max-w-md flex-col gap-3 rounded-2xl border border-linea bg-superficie p-5 shadow-[0_12px_32px_-16px_rgb(30_27_46/0.35)] sm:inset-x-auto sm:left-6 sm:mx-0"
     >
       <p className="text-sm leading-relaxed">
         Solo guardamos en tu navegador lo necesario para que la página funcione, como tu sesión y el modo claro u oscuro. No

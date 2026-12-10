@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { AreaTexto, CompletarPerfil, Entrar, errorDe, Fallo, useSesion } from "@/components/cuenta/Comun";
 import { Boton } from "@/components/finanzas/Ui";
+import { guardarPendiente } from "@/lib/asistente/pendiente";
 import { LIMITES, type Borrador, type EventoAsistente, type MensajeChat } from "@/lib/asistente/tipos";
 import { leerPerfil, nombreServicio, pedir } from "@/lib/portal";
 
@@ -23,7 +24,8 @@ const paraEnviar = (mensajes: Mensaje[]): MensajeChat[] =>
 
 const notaDe = (b: Borrador) => `[Solicitud preparada. Servicio: ${b.servicio}. Resumen: ${b.resumen}]`;
 
-export default function Chat() {
+// `flotante`: dentro del panel de la esquina; ocupa todo su alto y lleva el encabezado y la nota adentro.
+export default function Chat({ flotante = false, encabezado }: { flotante?: boolean; encabezado?: ReactNode }) {
   const [mensajes, setMensajes] = useState<Mensaje[]>([]);
   const [borrador, setBorrador] = useState<Borrador | null>(null);
   const [texto, setTexto] = useState("");
@@ -151,15 +153,16 @@ export default function Chat() {
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      {demo && (
+    <div className={flotante ? "flex h-full min-h-0 flex-col" : "flex flex-col gap-3"}>
+      {demo && !flotante && (
         <p role="note" className="rounded-xl border border-cielo bg-cielo/25 px-4 py-2.5 text-sm dark:bg-cielo/10">
           <strong className="font-semibold">Modo demostración:</strong> respuestas de ejemplo para ver cómo funciona. Solo aparece en tu computador mientras no conectes la llave de Claude.
         </p>
       )}
       {/* El cuadro del chat: borde delgado en naranja metalizado y la luna de LymunArt de fondo */}
-      <div className="borde-metalizado rounded-3xl p-px shadow-[0_18px_40px_-24px] shadow-boton/50">
-        <div className="relative flex h-[min(70vh,600px)] flex-col overflow-hidden rounded-[calc(1.5rem-1px)] bg-fondo">
+      <div className={`borde-metalizado rounded-3xl p-px ${flotante ? "flex min-h-0 flex-1 flex-col shadow-[0_24px_60px_-20px] shadow-black/50" : "shadow-[0_18px_40px_-24px] shadow-boton/50"}`}>
+        <div className={`relative flex flex-col overflow-hidden rounded-[calc(1.5rem-1px)] bg-fondo ${flotante ? "min-h-0 flex-1" : "h-[min(70vh,600px)]"}`}>
+          {encabezado}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/logo/lymunart-luna.svg"
@@ -168,7 +171,12 @@ export default function Chat() {
             className="pointer-events-none absolute top-1/2 left-1/2 h-[78%] -translate-x-1/2 -translate-y-1/2 opacity-[0.07] select-none dark:opacity-[0.09]"
           />
 
-          <div ref={desplazableRef} className="relative flex flex-1 flex-col gap-3 overflow-y-auto overscroll-contain p-4 sm:p-5">
+          <div ref={desplazableRef} className="relative flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain p-4 sm:p-5">
+            {demo && flotante && (
+              <p role="note" className="rounded-xl border border-cielo bg-cielo/25 px-3 py-2 text-xs dark:bg-cielo/10">
+                <strong className="font-semibold">Modo demostración:</strong> respuestas de ejemplo.
+              </p>
+            )}
             <div role="log" aria-live="polite" aria-label="Conversación con el asistente" className="flex flex-col gap-3">
               <Burbuja rol="asistente">{SALUDO}</Burbuja>
               {mensajes.length === 0 && (
@@ -223,17 +231,24 @@ export default function Chat() {
               </Boton>
             </form>
           )}
+          {flotante && <Nota flotante mensajes={mensajes.length} respondiendo={respondiendo} alReiniciar={empezarDeNuevo} />}
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-1 text-sm text-tinta-suave">
-        <p>Asistente con IA: puede equivocarse y sus precios son aproximados.</p>
-        {mensajes.length > 0 && (
-          <button type="button" onClick={empezarDeNuevo} disabled={respondiendo} className="underline-offset-4 hover:text-tinta hover:underline disabled:opacity-50">
-            Empezar de nuevo
-          </button>
-        )}
-      </div>
+      {!flotante && <Nota mensajes={mensajes.length} respondiendo={respondiendo} alReiniciar={empezarDeNuevo} />}
+    </div>
+  );
+}
+
+function Nota({ mensajes, respondiendo, alReiniciar, flotante = false }: { mensajes: number; respondiendo: boolean; alReiniciar: () => void; flotante?: boolean }) {
+  return (
+    <div className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-tinta-suave ${flotante ? "relative bg-superficie/90 px-4 pb-2.5 text-xs" : "px-1 text-sm"}`}>
+      <p>{flotante ? "Asistente con IA: puede equivocarse." : "Asistente con IA: puede equivocarse y sus precios son aproximados."}</p>
+      {mensajes > 0 && (
+        <button type="button" onClick={alReiniciar} disabled={respondiendo} className="underline-offset-4 hover:text-tinta hover:underline disabled:opacity-50">
+          Empezar de nuevo
+        </button>
+      )}
     </div>
   );
 }
@@ -260,8 +275,12 @@ function EnviarSolicitud({ borrador, alCambiar, alEnviar }: { borrador: Borrador
 
   async function enviar() {
     if (!sb) return setError("Por ahora no podemos recibir solicitudes. Inténtalo más tarde.");
-    if (!usuario) return setPaso("entrar");
     if (!borrador.resumen.trim()) return setError("Escribe qué necesitas antes de enviar.");
+    if (!usuario) {
+      // Queda guardada: al abrir el enlace del correo, la cuenta la envía apenas termine de crearse
+      guardarPendiente(borrador);
+      return setPaso("entrar");
+    }
     setError(null);
     setPaso("enviando");
     try {
@@ -294,7 +313,7 @@ function EnviarSolicitud({ borrador, alCambiar, alEnviar }: { borrador: Borrador
   }
 
   if (paso === "entrar") {
-    return <Entrar volverA="/asistente" texto="Para enviar tu solicitud, escribe tu correo. Te mandamos un enlace para entrar y aquí te esperará tu conversación." />;
+    return <Entrar volverA="/cuenta" texto="Para enviar tu solicitud, escribe tu correo. Te mandamos un enlace: al abrirlo creas tu cuenta y tu solicitud queda enviada, lista para que sigas su avance." />;
   }
 
   if (paso === "perfil" && usuario) {

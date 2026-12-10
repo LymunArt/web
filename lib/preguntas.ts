@@ -23,7 +23,7 @@ export const preguntas = [
   {
     pregunta: "¿Y si después de la entrega necesito ayuda?",
     respuesta:
-      "Las páginas, apps y automatizaciones tienen 5 meses de soporte gratis después de la entrega: si necesitas un cambio pequeño o tienes una duda, te ayudamos. El mantenimiento de equipos tiene garantía de 30 días.",
+      "Las páginas, apps y automatizaciones tienen 5 meses de soporte gratis después de la entrega: si necesitas un cambio pequeño o tienes una duda, escríbenos a soporte@lymunart.com y te ayudamos. El mantenimiento de equipos tiene garantía de 30 días.",
   },
   {
     pregunta: "¿Cómo sé en qué va mi proyecto?",

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { correoSoporte } from "@/lib/contacto";
 import { enlacesPrincipales } from "@/lib/navegacion";
 import { redes } from "@/lib/redes";
 
@@ -47,6 +48,11 @@ export default function PiePagina() {
               <Link href="/dev" className={enlaceFooter}>
                 LymunArt Dev
               </Link>
+            </li>
+            <li>
+              <a href={`mailto:${correoSoporte}`} className={enlaceFooter}>
+                {correoSoporte}
+              </a>
             </li>
           </ul>
           {redes.length > 0 && (

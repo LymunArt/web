@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import Beneficios from "@/components/Beneficios";
+import PreguntasFrecuentes from "@/components/PreguntasFrecuentes";
 import Revelar from "@/components/Revelar";
 import Escena from "@/components/servicios/Escena";
+import { costosAparte, precios } from "@/lib/precios";
 import { servicios } from "@/lib/servicios";
 
 export const metadata: Metadata = {
@@ -66,11 +69,37 @@ export default function PaginaServicios() {
                     </li>
                   ))}
                 </ul>
+                <h3 className="mt-4 text-sm font-semibold">Precios aproximados</h3>
+                <dl className="flex flex-col divide-y divide-linea rounded-2xl border border-linea bg-superficie">
+                  {precios[servicio.id].map((p) => (
+                    <div key={p.opcion} className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+                      <dt className="text-tinta-suave">{p.opcion}</dt>
+                      <dd className="shrink-0 font-semibold tabular-nums sm:text-right">{p.rango}</dd>
+                    </div>
+                  ))}
+                </dl>
               </div>
             </section>
           </Revelar>
         ))}
       </div>
+
+      <Revelar>
+        <section aria-label="Costos aparte" className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
+          <div className="max-w-3xl rounded-2xl bg-cielo/35 p-6 dark:bg-cielo/10">
+            <p className="font-semibold">El valor exacto te llega por escrito en la propuesta, antes de empezar.</p>
+            <p className="mt-3 text-tinta-suave">Aparte, y siempre a tu nombre:</p>
+            <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-tinta-suave">
+              {costosAparte.map((c) => (
+                <li key={c}>{c}</li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      </Revelar>
+
+      <Beneficios />
+      <PreguntasFrecuentes paraGoogle />
 
       <Revelar>
         <section className="border-t border-linea">
@@ -83,7 +112,7 @@ export default function PaginaServicios() {
               </p>
             </div>
             <Link
-              href="/contacto"
+              href="/asistente"
               className="shrink-0 rounded-xl bg-boton px-6 py-3.5 font-semibold text-white transition-[background-color,scale] duration-100 hover:bg-boton-hover active:scale-[0.97]"
             >
               Cuéntanos tu idea

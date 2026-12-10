@@ -55,6 +55,7 @@ export default function PaginaPrivacidad() {
           <li>Tu correo electrónico, con el que entras a tu cuenta.</li>
           <li>Tu nombre y, si decides darlos, tu celular y el nombre de tu empresa o negocio.</li>
           <li>Lo que nos cuentas en tus solicitudes y comentarios, y las decisiones que tomas sobre propuestas y etapas.</li>
+          <li>Lo que le escribes al Asistente LymunArt, el chat de la página, para poder responderte.</li>
           <li>El valor de los trabajos y si están pagados. No recibimos ni guardamos datos de tarjetas o cuentas bancarias.</li>
         </ul>
         <p>No pedimos datos sensibles ni datos de niñas, niños o adolescentes.</p>
@@ -76,6 +77,11 @@ export default function PaginaPrivacidad() {
           correos de inicio de sesión, con servidores en São Paulo, Brasil) y Vercel (alojamiento de la página). Esto implica
           una transmisión internacional de datos, que autorizas al aceptar esta política. Estos proveedores aplican medidas
           de seguridad y solo procesan los datos para prestarnos su servicio.
+        </p>
+        <p>
+          Los mensajes que le escribes al Asistente LymunArt se envían a Anthropic (Estados Unidos), la empresa que provee la
+          inteligencia artificial del asistente, solo para generar las respuestas. Anthropic no los usa para entrenar sus
+          modelos. LymunArt no guarda la conversación: solo guarda la solicitud que tú decides enviar.
         </p>
         <p>Dentro de LymunArt solo el responsable puede ver los datos de todos los clientes. Cada cliente ve únicamente lo suyo.</p>
       </Apartado>
@@ -113,6 +119,7 @@ export default function PaginaPrivacidad() {
           <li>Tu preferencia de modo claro u oscuro.</li>
           <li>Tu sesión, si entras a tu cuenta, para que no tengas que volver a entrar en cada página.</li>
           <li>Que ya viste el aviso de cookies, para no mostrártelo otra vez.</li>
+          <li>Tu conversación con el asistente, para que no se pierda si sales a abrir el enlace de tu correo. Se borra al empezar una conversación nueva o al enviar tu solicitud.</li>
         </ul>
         <p>
           Puedes borrar estos datos cuando quieras desde la configuración de tu navegador; solo tendrás que volver a elegir el

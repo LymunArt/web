@@ -12,8 +12,7 @@ export default function Contacto() {
             Hablemos de tu proyecto
           </h2>
           <p className="max-w-md text-lg text-white/75">
-            Estamos preparando nuestros canales de atención. Muy pronto podrás
-            escribirnos por aquí.
+            Cuéntale tu idea a nuestro asistente a cualquier hora: te ayuda a preparar tu solicitud. Muy pronto también por WhatsApp.
           </p>
           <Link
             href="/contacto"

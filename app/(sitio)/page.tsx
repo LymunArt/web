@@ -1,3 +1,5 @@
+import Beneficios from "@/components/Beneficios";
+import PreguntasFrecuentes from "@/components/PreguntasFrecuentes";
 import Clientes from "@/components/inicio/Clientes";
 import ComoTrabajamos from "@/components/inicio/ComoTrabajamos";
 import Contacto from "@/components/inicio/Contacto";
@@ -11,8 +13,10 @@ export default function Inicio() {
       <Portada />
       <Servicios />
       <LoPropio />
+      <Beneficios />
       <ComoTrabajamos />
       <Clientes />
+      <PreguntasFrecuentes />
       <Contacto />
     </>
   );

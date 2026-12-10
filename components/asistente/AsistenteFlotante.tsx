@@ -96,7 +96,7 @@ export default function AsistenteFlotante() {
           aria-hidden={!abierto}
           inert={!abierto}
           data-abierto={abierto}
-          className="panel-asistente fixed inset-2 z-50 flex flex-col sm:inset-auto sm:right-6 sm:bottom-24 sm:h-[min(640px,calc(100dvh-8rem))] sm:w-[400px]"
+          className="panel-asistente fixed inset-2 z-50 flex flex-col sm:inset-auto sm:right-10 sm:bottom-30 sm:h-[min(640px,calc(100dvh-10rem))] sm:w-[400px]"
         >
           <Chat
             flotante
@@ -126,7 +126,7 @@ export default function AsistenteFlotante() {
         </div>
       )}
 
-      <div className={`fixed right-4 bottom-4 z-40 flex flex-col items-end gap-3 sm:right-6 sm:bottom-6 ${abierto ? "max-sm:hidden" : ""}`}>
+      <div className={`fixed right-6 bottom-8 z-40 flex flex-col items-end gap-3 sm:right-10 sm:bottom-10 ${abierto ? "max-sm:hidden" : ""}`}>
         {nube && !abierto && (
           <div className="nube-asistente relative flex items-start gap-1 rounded-2xl rounded-br-md border border-linea bg-superficie py-2 pr-1.5 pl-4 shadow-[0_12px_32px_-16px_rgb(30_27_46/0.45)]">
             <button type="button" onClick={abrir} className="py-1.5 text-left font-medium">
@@ -154,14 +154,14 @@ export default function AsistenteFlotante() {
           aria-label={abierto ? "Cerrar el asistente" : "Abrir el Asistente LymunArt"}
           className="borde-metalizado tactil rounded-full p-[1.5px] shadow-[0_12px_28px_-10px] shadow-boton/60"
         >
-          <span className="flex size-14 items-center justify-center rounded-full bg-tinta-fija">
+          <span className="flex size-16 items-center justify-center rounded-full bg-[#FAF8F5]">
             {abierto ? (
-              <svg viewBox="0 0 20 20" className="size-6 text-white" aria-hidden="true">
+              <svg viewBox="0 0 20 20" className="size-6 text-tinta-fija" aria-hidden="true">
                 <path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
               </svg>
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src="/logo/lymunart-luna.svg" alt="" aria-hidden="true" className="h-9 w-auto translate-x-px" />
+              <img src="/logo/lymunart-logo.svg" alt="" aria-hidden="true" className="h-10 w-auto" />
             )}
           </span>
         </button>

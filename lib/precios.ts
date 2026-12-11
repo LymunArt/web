@@ -14,7 +14,7 @@ export const precios: Record<IdServicio, Opcion[]> = {
   mantenimiento: [
     { opcion: "Mantenimiento preventivo (limpieza física y de software)", rango: "$50.000 a $90.000 por equipo" },
     { opcion: "Formateo e instalación", rango: "$70.000 a $120.000 por equipo" },
-    { opcion: "Reparación", rango: "según el diagnóstico; los repuestos se cobran aparte" },
+    { opcion: "Reparación", rango: "según el diagnóstico, repuestos aparte" },
   ],
   "paginas-web": [
     { opcion: "Página de presentación (una sola sección, con botón de WhatsApp)", rango: "$400.000 a $600.000" },

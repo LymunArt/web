@@ -74,7 +74,7 @@ export default function PaginaServicios() {
                   {precios[servicio.id].map((p) => (
                     <div key={p.opcion} className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
                       <dt className="text-tinta-suave">{p.opcion}</dt>
-                      <dd className="shrink-0 font-semibold tabular-nums sm:text-right">{p.rango}</dd>
+                      <dd className="font-semibold text-balance tabular-nums sm:max-w-[55%] sm:shrink-0 sm:text-right">{p.rango}</dd>
                     </div>
                   ))}
                 </dl>

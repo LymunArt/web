@@ -6,6 +6,9 @@ import type { IdServicio } from "@/lib/servicios";
 // Cómo se definieron (diciembre de 2026): precios parecidos a los de estudios pequeños de Bogotá que venden
 // por Instagram, compitiendo por lo que va incluido y no por ser el más barato. Revísalos cuando cambies
 // tus tarifas o cada año. Valores en pesos colombianos (COP).
+//
+// Regla: lo que se hace a la medida (apps, automatización y sistemas propios) solo muestra "desde" con la opción
+// más sencilla, y lo demás va "a tu medida". Nunca un tope alto: asusta antes de entender el proyecto.
 export const ACTUALIZADO = "diciembre de 2026";
 
 type Opcion = { opcion: string; rango: string };
@@ -26,14 +29,20 @@ export const precios: Record<IdServicio, Opcion[]> = {
     },
   ],
   apps: [
-    { opcion: "App sencilla (catálogo, información, pocas pantallas)", rango: "$8.000.000 a $20.000.000" },
-    { opcion: "App con usuarios, pagos o notificaciones", rango: "$20.000.000 a $45.000.000" },
-    { opcion: "App grande (varios tipos de usuario, tiempo real)", rango: "se cotiza después de entender el proyecto" },
+    { opcion: "App sencilla (catálogo, información, pocas pantallas)", rango: "desde $5.000.000" },
+    { opcion: "App con usuarios, pagos o notificaciones", rango: "cotización a tu medida" },
+    { opcion: "App grande (varios tipos de usuario, tiempo real)", rango: "cotización a tu medida" },
   ],
   automatizacion: [
-    { opcion: "Automatizar un proceso (por ejemplo, citas, pedidos o un reporte)", rango: "$1.200.000 a $3.000.000" },
-    { opcion: "Sistema propio (inventario, pedidos, citas y reportes juntos)", rango: "$3.000.000 a $10.000.000" },
+    { opcion: "Automatizar un proceso (por ejemplo, citas, pedidos o un reporte)", rango: "desde $1.200.000" },
+    { opcion: "Sistema propio (inventario, pedidos, citas y reportes juntos)", rango: "desde $3.000.000" },
   ],
+};
+
+// Lo que se hace a la medida lleva esta nota debajo de sus precios.
+export const notaPrecio: Partial<Record<IdServicio, string>> = {
+  apps: "Cada app es distinta. Cuéntanos tu idea, la revisamos y te enviamos una cotización hecha para tu negocio.",
+  automatizacion: "Cada negocio trabaja diferente. Cuéntanos cómo lo haces hoy, lo revisamos y te enviamos una cotización hecha para ti.",
 };
 
 // Lo que el cliente recibe además del trabajo. Solo promesas que LymunArt cumple de verdad.

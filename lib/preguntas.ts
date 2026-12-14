@@ -8,7 +8,7 @@ export const preguntas = [
   {
     pregunta: "¿Cuánto cuesta?",
     respuesta:
-      `Depende de lo que necesites. Como referencia, una página de presentación está entre ${rango(precios["paginas-web"][0].rango)}, una tienda en línea entre ${rango(precios["paginas-web"][2].rango)}, y un mantenimiento preventivo entre ${rango(precios.mantenimiento[0].rango)}. En Servicios ves todos los rangos. El valor exacto te llega por escrito en la propuesta, antes de empezar.`,
+      `Depende de lo que necesites. Como referencia, una página de presentación está entre ${rango(precios["paginas-web"][0].rango)}, una tienda en línea entre ${rango(precios["paginas-web"][2].rango)}, y un mantenimiento preventivo entre ${rango(precios.mantenimiento[0].rango)}. Lo que hacemos a la medida, como apps y sistemas propios, se cotiza después de revisar tu idea. El valor exacto te llega por escrito en la propuesta, antes de empezar.`,
   },
   {
     pregunta: "¿Tengo que pagar una mensualidad?",

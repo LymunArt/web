@@ -23,7 +23,7 @@ const guion: Record<IdServicio, [string, string, string]> = {
   apps: [
     "¡Buena idea! Cuéntame: ¿para qué sería la app y quién la usaría, tus clientes o tu equipo?",
     "Entiendo. ¿La necesitas para Android, iPhone o ambos? ¿Y hay alguna fecha que te importe?",
-    "Listo. Como referencia, una app sencilla suele estar entre $8.000.000 y $20.000.000, y con usuarios o pagos entre $20.000.000 y $45.000.000; el valor exacto llega en la propuesta. Revisa tu solicitud y envíala cuando quieras.",
+    "Listo. Como referencia, una app sencilla va desde $5.000.000. Si necesitas usuarios o pagos, Andrés revisa tu idea y te envía una cotización a tu medida. Revisa tu solicitud y envíala cuando quieras.",
   ],
   mantenimiento: [
     "Te ayudo con eso. ¿Cuántos computadores son y qué notas: lentitud, ruido, errores al prender?",
@@ -33,7 +33,7 @@ const guion: Record<IdServicio, [string, string, string]> = {
   automatizacion: [
     "¡Eso se puede automatizar! ¿Cómo lo llevas hoy: en Excel, en cuaderno o en otro programa?",
     "Entiendo. ¿Cuántas personas lo usan y qué es lo que más tiempo te quita de ese proceso?",
-    "Listo. Como referencia, automatizar un proceso suele estar entre $1.200.000 y $3.000.000, con 5 meses de soporte gratis; el valor exacto llega en la propuesta. Revisa tu solicitud y envíala cuando quieras.",
+    "Listo. Como referencia, automatizar un proceso va desde $1.200.000, con 5 meses de soporte gratis. Andrés revisa tu caso y te envía una cotización a tu medida. Revisa tu solicitud y envíala cuando quieras.",
   ],
 };
 

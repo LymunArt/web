@@ -29,7 +29,7 @@ export const precios: Record<IdServicio, Opcion[]> = {
     },
   ],
   apps: [
-    { opcion: "App sencilla (catálogo, información, pocas pantallas)", rango: "desde $8.000.000" },
+    { opcion: "App sencilla (catálogo, información, pocas pantallas)", rango: "desde $5.000.000" },
     { opcion: "App con usuarios, pagos o notificaciones", rango: "cotización a tu medida" },
     { opcion: "App grande (varios tipos de usuario, tiempo real)", rango: "cotización a tu medida" },
   ],

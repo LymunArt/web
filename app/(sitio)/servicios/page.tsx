@@ -5,7 +5,7 @@ import Beneficios from "@/components/Beneficios";
 import PreguntasFrecuentes from "@/components/PreguntasFrecuentes";
 import Revelar from "@/components/Revelar";
 import Escena from "@/components/servicios/Escena";
-import { costosAparte, precios } from "@/lib/precios";
+import { costosAparte, notaPrecio, precios } from "@/lib/precios";
 import { servicios } from "@/lib/servicios";
 
 export const metadata: Metadata = {
@@ -78,6 +78,7 @@ export default function PaginaServicios() {
                     </div>
                   ))}
                 </dl>
+                {notaPrecio[servicio.id] && <p className="text-pretty text-tinta-suave">{notaPrecio[servicio.id]}</p>}
               </div>
             </section>
           </Revelar>

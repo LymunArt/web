@@ -8,7 +8,7 @@ import { pasos } from "@/lib/como-trabajamos";
 export const metadata: Metadata = {
   title: "Contacto",
   description:
-    "Cuéntanos qué necesitas para tu empresa: mantenimiento de equipos, página web, app o automatización. Muy pronto por nuestro asistente y por WhatsApp.",
+    "Cuéntanos qué necesitas para tu empresa: mantenimiento de equipos, página web, app o automatización. Escríbele a nuestro asistente a cualquier hora; muy pronto también por WhatsApp.",
 };
 
 const retraso = (ms: number) => ({ "--retraso": `${ms}ms` }) as CSSProperties;
@@ -25,8 +25,7 @@ export default function PaginaContacto() {
             Hablemos de tu proyecto
           </h1>
           <p style={retraso(120)} className="entrada max-w-md text-lg leading-relaxed text-tinta-suave sm:text-xl">
-            Estamos preparando nuestros canales de atención. Muy pronto podrás
-            escribirnos por aquí.
+            Cuéntale tu idea a nuestro asistente a cualquier hora: te ayuda a preparar tu solicitud. Muy pronto también por WhatsApp.
           </p>
         </div>
         <div style={retraso(220)} className="entrada">

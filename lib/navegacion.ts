@@ -6,4 +6,5 @@ export const enlacesPrincipales = [
   { href: "/como-trabajamos", texto: "Cómo trabajamos" },
 ] as const;
 
-export const enlaceContacto = { href: "/contacto", texto: "Cuéntanos tu idea" } as const;
+// El botón principal lleva al asistente; el pie de página sigue enlazando la página de contacto
+export const enlaceContacto = { href: "/asistente", texto: "Cuéntanos tu idea" } as const;

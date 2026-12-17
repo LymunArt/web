@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { serviciosDelClienteActual } from "@/lib/acceso-dev";
 import Navegacion from "./Navegacion";
 
 export default function Encabezado() {
@@ -10,7 +9,7 @@ export default function Encabezado() {
         <Link href="/" className="font-titulo text-lg font-bold tracking-[-0.01em]">
           Lymun<span className="text-naranja">Art</span>
         </Link>
-        <Navegacion servicios={serviciosDelClienteActual()} />
+        <Navegacion />
       </div>
     </header>
   );

@@ -10,9 +10,15 @@ export function estadoDev(serviciosCompletados: number): EstadoDev {
   return "sin-acceso";
 }
 
-// Servicios completados del cliente que está viendo la página.
-// Todavía no hay cuentas de clientes, así que nadie es reconocido (null) y el botón no aparece.
-// Cuando exista el inicio de sesión, esta función debe leer la sesión y devolver su número de servicios.
-export function serviciosDelClienteActual(): number | null {
-  return null;
+// La sesión de Supabase se guarda en el navegador con esta llave. Si no está, nadie ha entrado
+// y no hace falta cargar Supabase en las páginas públicas.
+export function haySesionGuardada(): boolean {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!url || typeof window === "undefined") return false;
+  try {
+    const ref = new URL(url).hostname.split(".")[0];
+    return localStorage.getItem(`sb-${ref}-auth-token`) !== null;
+  } catch {
+    return false;
+  }
 }

@@ -7,5 +7,5 @@ export const RESPONSABLE = {
   marca: "LymunArt",
   ciudad: "Bogotá, Colombia",
   correo: "andres.camacho@lymunart.com",
-  matricula: "4167058",
+  matricula: "04167057",
 } as const;
